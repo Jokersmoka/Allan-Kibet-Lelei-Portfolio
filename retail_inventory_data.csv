@@ -1,0 +1,21 @@
+Product,Category,Stock_Level,Last_Restock_Date
+iPhone 14,Smartphones,84,2023-08-01
+Samsung S23,Smartphones,70,2023-10-08
+Tecno Camon 20,Smartphones,95,2023-10-06
+Infinix Note 30,Smartphones,56,2023-06-18
+HP 250 G8,Laptops,27,2023-07-01
+Dell Latitude,Laptops,97,2023-09-20
+MacBook Air,Laptops,69,2023-11-10
+Lenovo Ideapad,Laptops,72,2023-06-12
+Microwave,Home Appliances,14,2023-08-28
+Fridge,Home Appliances,17,2023-11-21
+Electric Kettle,Home Appliances,98,2023-08-27
+Iron Box,Home Appliances,3,2023-10-29
+Sony Headphones,Audio,47,2023-09-10
+JBL Speaker,Audio,47,2023-09-17
+Earbuds,Audio,39,2023-06-09
+Soundbar,Audio,40,2023-07-05
+USB Cable,Accessories,63,2023-10-14
+Power Bank,Accessories,54,2023-09-01
+Screen Protector,Accessories,14,2023-07-23
+Phone Case,Accessories,7,2023-07-28

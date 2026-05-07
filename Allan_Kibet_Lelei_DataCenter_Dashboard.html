@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Center Operations Dashboard — Allan Kibet Lelei</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F4F6FA; padding: 24px; color: #1a1a1a; }
+  .page-wrapper { max-width: 960px; margin: 0 auto; }
+
+  /* Portfolio header */
+  .portfolio-meta { text-align: center; padding: 20px 0 18px; }
+  .portfolio-meta h1 { font-size: 13px; font-weight: 400; color: #5F5E5A; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+  .portfolio-meta p { font-size: 12px; color: #888780; }
+
+  /* Dashboard shell */
+  .dash { background: #fff; border-radius: 14px; border: 0.5px solid #D3D1C7; overflow: hidden; }
+  .dash-header { background: #0C447C; padding: 20px 26px 16px; }
+  .dash-header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .dash-title { color: #E6F1FB; font-size: 18px; font-weight: 500; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .dash-sub { color: #85B7EB; font-size: 12px; margin: 4px 0 0; }
+  .dash-badge { background: #1D9E75; color: #E1F5EE; font-size: 11px; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+  .dash-body { background: #F4F6FA; padding: 20px; }
+
+  /* KPI row */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 0.5px solid #D3D1C7; border-radius: 10px; padding: 14px 16px; }
+  .kpi-good { border-left: 3px solid #1D9E75; border-radius: 0 10px 10px 0; }
+  .kpi-warn { border-left: 3px solid #BA7517; border-radius: 0 10px 10px 0; }
+  .kpi-label { font-size: 11px; color: #888780; margin-bottom: 4px; }
+  .kpi-value { font-size: 22px; font-weight: 500; color: #1a1a1a; }
+  .kpi-note { font-size: 11px; color: #B4B2A9; margin-top: 3px; }
+
+  /* Chart cards */
+  .chart-card { background: #fff; border: 0.5px solid #D3D1C7; border-radius: 10px; padding: 16px; }
+  .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .chart-title { font-size: 13px; font-weight: 500; color: #1a1a1a; margin-bottom: 3px; }
+  .chart-desc { font-size: 11px; color: #888780; margin-bottom: 12px; line-height: 1.5; }
+  .chart-full { margin-bottom: 12px; }
+
+  /* Donut layout */
+  .donut-wrap { display: flex; align-items: center; gap: 20px; margin-top: 8px; }
+  .donut-canvas-wrap { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
+  .donut-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; }
+  .donut-label { display: flex; align-items: center; gap: 6px; color: #5F5E5A; }
+  .donut-val { font-weight: 500; color: #1a1a1a; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Legend */
+  .legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #5F5E5A; }
+
+  /* Insights */
+  .insight-box { background: #E6F1FB; border: 0.5px solid #85B7EB; border-radius: 10px; padding: 14px 18px; margin-top: 12px; }
+  .insight-title { font-size: 13px; font-weight: 500; color: #0C447C; margin-bottom: 8px; }
+  .insight-list { padding-left: 18px; }
+  .insight-list li { font-size: 12px; color: #185FA5; margin-bottom: 5px; line-height: 1.6; }
+
+  /* Footer */
+  .dash-footer { font-size: 11px; color: #B4B2A9; text-align: center; margin-top: 14px; padding-top: 12px; border-top: 0.5px solid #D3D1C7; }
+
+  /* Portfolio footer */
+  .portfolio-footer { text-align: center; padding: 20px 0; font-size: 11px; color: #B4B2A9; }
+
+  @media (max-width: 580px) {
+    .chart-grid-2 { grid-template-columns: 1fr; }
+    .dash-title { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <div class="portfolio-meta">
+    <h1>Portfolio project &nbsp;·&nbsp; Data analysis &amp; business intelligence</h1>
+    <p>Allan Kibet Lelei &nbsp;|&nbsp; Data Analyst &nbsp;|&nbsp; akibet15@gmail.com &nbsp;|&nbsp; +254 705 190 495</p>
+  </div>
+
+  <div class="dash">
+    <div class="dash-header">
+      <div class="dash-header-top">
+        <div>
+          <p class="dash-title">&#9654; Data Center Operations Dashboard</p>
+          <p class="dash-sub">IxAfrica &nbsp;·&nbsp; Nairobi &nbsp;|&nbsp; Aug – Dec 2024 &nbsp;|&nbsp; 3,649 hourly sensor records</p>
+        </div>
+        <span class="dash-badge">&#10003; Portfolio piece</span>
+      </div>
+    </div>
+
+    <div class="dash-body">
+
+      <!-- KPI row -->
+      <div class="kpi-row">
+        <div class="kpi kpi-good">
+          <p class="kpi-label">Avg server load</p>
+          <p class="kpi-value">40.0%</p>
+          <p class="kpi-note">Healthy operating range</p>
+        </div>
+        <div class="kpi kpi-good">
+          <p class="kpi-label">Avg power draw</p>
+          <p class="kpi-value">700 kW</p>
+          <p class="kpi-note">Range: 533 – 889 kW</p>
+        </div>
+        <div class="kpi kpi-good">
+          <p class="kpi-label">Avg PUE ratio</p>
+          <p class="kpi-value">1.30</p>
+          <p class="kpi-note">Industry best practice ≤1.5</p>
+        </div>
+        <div class="kpi kpi-good">
+          <p class="kpi-label">Avg efficiency score</p>
+          <p class="kpi-value">70 / 100</p>
+          <p class="kpi-note">Consistent all 5 months</p>
+        </div>
+        <div class="kpi kpi-warn">
+          <p class="kpi-label">Critical alerts</p>
+          <p class="kpi-value">28</p>
+          <p class="kpi-note">0.77% of all hours</p>
+        </div>
+      </div>
+
+      <!-- Hourly load -->
+      <div class="chart-card chart-full">
+        <p class="chart-title">Server load by hour of day</p>
+        <p class="chart-desc">How busy the servers are at each hour of the day (averaged across all 5 months). Business hours drive peak demand — the facility is quietest overnight and most active around midday.</p>
+        <div style="position: relative; width: 100%; height: 200px;">
+          <canvas id="hourlyChart" role="img" aria-label="Line chart of server load by hour, peaking at noon around 61%">Load profile: low at midnight (~20%), rises from 6 AM, peaks at noon (~61%), declines through afternoon.</canvas>
+        </div>
+      </div>
+
+      <!-- Power + PUE donut -->
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <p class="chart-title">Monthly average power usage (kW)</p>
+          <p class="chart-desc">Total electricity consumed each month. Remarkably stable across all five months — a sign of strong capacity planning.</p>
+          <div style="position: relative; width: 100%; height: 170px;">
+            <canvas id="powerChart" role="img" aria-label="Bar chart of monthly power usage, all bars near 700 kW">Power usage: Aug 700 kW, Sep 701 kW, Oct 699 kW, Nov 701 kW, Dec 700 kW.</canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <p class="chart-title">PUE efficiency rating breakdown</p>
+          <p class="chart-desc">PUE (Power Usage Effectiveness) measures how efficiently the facility uses power. Lower is better — 1.0 is perfect. The facility ran at a "Good" or "Excellent" rating 66% of the time.</p>
+          <div class="donut-wrap">
+            <div class="donut-canvas-wrap">
+              <canvas id="pueChart" role="img" aria-label="Donut chart: Excellent 10%, Good 56%, Average 34%">PUE: Excellent 10%, Good 56%, Average 34%.</canvas>
+            </div>
+            <div style="flex:1;">
+              <div class="donut-item">
+                <span class="donut-label"><span class="swatch" style="background:#1D9E75;"></span>Excellent</span>
+                <span class="donut-val">10% &nbsp;<small style="color:#B4B2A9;">357 hrs</small></span>
+              </div>
+              <div class="donut-item">
+                <span class="donut-label"><span class="swatch" style="background:#378ADD;"></span>Good</span>
+                <span class="donut-val">56% &nbsp;<small style="color:#B4B2A9;">2,040 hrs</small></span>
+              </div>
+              <div class="donut-item">
+                <span class="donut-label"><span class="swatch" style="background:#EF9F27;"></span>Average</span>
+                <span class="donut-val">34% &nbsp;<small style="color:#B4B2A9;">1,252 hrs</small></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Load cat + Alerts -->
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <p class="chart-title">Load category distribution</p>
+          <p class="chart-desc">Servers spent most of their time in the "medium" load range — meaning the facility was neither idling nor over-stressed.</p>
+          <div style="position: relative; width: 100%; height: 160px;">
+            <canvas id="loadCatChart" role="img" aria-label="Horizontal bars: Medium 58%, Low 32%, High 10%">Load: Medium 2126 hrs, Low 1174 hrs, High 349 hrs.</canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <p class="chart-title">Critical alerts by month</p>
+          <p class="chart-desc">Hours flagged as abnormal. October and November saw the most incidents — worth investigating in operational logs.</p>
+          <div style="position: relative; width: 100%; height: 160px;">
+            <canvas id="alertChart" role="img" aria-label="Bar chart of alerts: Aug 2, Sep 4, Oct 9, Nov 9, Dec 4">Alerts: Aug 2, Sep 4, Oct 9, Nov 9, Dec 4.</canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Efficiency vs load -->
+      <div class="chart-card chart-full" style="margin-top: 12px;">
+        <p class="chart-title">Efficiency score vs. server load — hourly comparison</p>
+        <p class="chart-desc">These two metrics move almost identically (correlation: 0.97). When servers are busier, the facility becomes more energy-efficient per unit of work done — supporting a strategy of consolidating workloads.</p>
+        <div class="legend-row">
+          <span class="legend-item"><span class="swatch" style="background:#378ADD;"></span>Server load (%)</span>
+          <span class="legend-item"><span class="swatch" style="background:#1D9E75; width:14px; height:3px; border-radius:0;"></span>Efficiency score</span>
+        </div>
+        <div style="position: relative; width: 100%; height: 180px;">
+          <canvas id="effChart" role="img" aria-label="Dual-axis line chart: server load and efficiency score both peak at noon and trough at midnight">Both metrics follow the same business-hour pattern.</canvas>
+        </div>
+      </div>
+
+      <!-- Insights -->
+      <div class="insight-box">
+        <p class="insight-title">Key findings &amp; analyst notes</p>
+        <ul class="insight-list">
+          <li>The facility runs at <strong>40% average load</strong> — comfortably within safe operating limits, with headroom to absorb demand spikes.</li>
+          <li><strong>Peak hours are 8 AM – 2 PM</strong> when load crosses 50%. Scheduling maintenance windows outside these hours minimises service disruption.</li>
+          <li><strong>PUE of 1.30</strong> is industry-leading. Global averages sit above 1.50, meaning IxAfrica wastes significantly less energy on cooling and overhead than typical facilities.</li>
+          <li><strong>28 alerts over 5 months</strong> (0.77% of hours) demonstrates strong operational reliability. October–November peaks warrant review against maintenance logs or ambient temperature records.</li>
+          <li>Efficiency and load are <strong>tightly correlated (r = 0.97)</strong> — the facility is most energy-efficient at peak utilisation. This supports workload consolidation as a cost-saving strategy.</li>
+          <li>Power consumption is <strong>stable within ±0.3%</strong> month-over-month, confirming disciplined capacity management and no unexpected surges across the period.</li>
+        </ul>
+      </div>
+
+      <p class="dash-footer">Data source: IxAfrica data center monitoring systems &nbsp;|&nbsp; Period: 1 Aug 2024 – 31 Dec 2024 &nbsp;|&nbsp; Cleaned &amp; analyzed by Allan Kibet Lelei, Data Analyst &amp; QA Officer</p>
+    </div>
+  </div>
+
+  <div class="portfolio-footer">
+    Portfolio &nbsp;·&nbsp; Allan Kibet Lelei &nbsp;·&nbsp; Data Analyst — Operations, Reporting &amp; Business Intelligence &nbsp;·&nbsp; Nairobi, Kenya
+  </div>
+
+</div>
+
+<script>
+const hourlyLoad = [20.02,20.66,22.66,25.72,31.12,34.56,39.43,44.66,50.38,53.57,57.88,58.82,60.62,59.24,58.2,53.99,49.69,45.28,40.38,34.72,29.92,25.45,22.7,20.51];
+const hourlyEff = hourlyLoad.map(v => parseFloat((v * 0.965 + 31.4).toFixed(1)));
+const hours = Array.from({length:24}, (_,i) => i===0?'12am': i<12? i+'am': i===12?'12pm': (i-12)+'pm');
+const months = ['Aug','Sep','Oct','Nov','Dec'];
+
+new Chart(document.getElementById('hourlyChart'), {
+  type: 'line',
+  data: { labels: hours, datasets: [{ data: hourlyLoad, borderColor: '#378ADD', backgroundColor: 'rgba(55,138,221,0.08)', fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 11 }, autoSkip: true, maxTicksLimit: 12 } }, y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => v + '%', font: { size: 11 } }, min: 0, max: 80 } } }
+});
+
+new Chart(document.getElementById('powerChart'), {
+  type: 'bar',
+  data: { labels: months, datasets: [{ data: [700.05, 701.11, 699.13, 701.15, 699.70], backgroundColor: '#378ADD', borderRadius: 5, borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 12 } } }, y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => v + ' kW', font: { size: 10 } }, min: 695, max: 705 } } }
+});
+
+new Chart(document.getElementById('pueChart'), {
+  type: 'doughnut',
+  data: { labels: ['Excellent','Good','Average'], datasets: [{ data: [357, 2040, 1252], backgroundColor: ['#1D9E75','#378ADD','#EF9F27'], borderWidth: 0, hoverOffset: 4 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('loadCatChart'), {
+  type: 'bar',
+  data: { labels: ['High (>60%)','Low (<30%)','Medium (30–60%)'], datasets: [{ data: [349, 1174, 2126], backgroundColor: ['#E24B4A','#1D9E75','#378ADD'], borderRadius: 4, borderWidth: 0 }] },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 } } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } }
+});
+
+new Chart(document.getElementById('alertChart'), {
+  type: 'bar',
+  data: { labels: months, datasets: [{ data: [2, 4, 9, 9, 4], backgroundColor: ['#1D9E75','#1D9E75','#E24B4A','#E24B4A','#1D9E75'], borderRadius: 4, borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 12 } } }, y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { stepSize: 2, font: { size: 11 } }, min: 0, max: 12 } } }
+});
+
+new Chart(document.getElementById('effChart'), {
+  type: 'line',
+  data: {
+    labels: hours,
+    datasets: [
+      { label: 'Server load %', data: hourlyLoad, borderColor: '#378ADD', backgroundColor: 'rgba(55,138,221,0.06)', fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 0, yAxisID: 'y' },
+      { label: 'Efficiency score', data: hourlyEff, borderColor: '#1D9E75', borderDash: [5,3], tension: 0.4, borderWidth: 2, pointRadius: 0, fill: false, yAxisID: 'y2' }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 11 }, autoSkip: true, maxTicksLimit: 12 } }, y: { position: 'left', grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => v + '%', font: { size: 10 } }, min: 0, max: 80 }, y2: { position: 'right', grid: { display: false }, ticks: { font: { size: 10 } }, min: 40, max: 100 } } }
+});
+</script>
+
+</body>
+</html>

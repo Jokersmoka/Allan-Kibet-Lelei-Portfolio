@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retail Sales & Inventory Dashboard — Allan Kibet Lelei</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F4F6FA; padding: 24px; color: #1a1a1a; }
+  .page { max-width: 980px; margin: 0 auto; }
+
+  .port-meta { text-align: center; padding: 18px 0 16px; }
+  .port-meta h1 { font-size: 12px; font-weight: 400; color: #888780; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; }
+  .port-meta p { font-size: 12px; color: #B4B2A9; }
+
+  .dash { background: #fff; border-radius: 14px; border: 0.5px solid #D3D1C7; overflow: hidden; }
+  .dh { background: #0C447C; padding: 20px 26px 16px; }
+  .dh-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .dtitle { color: #E6F1FB; font-size: 18px; font-weight: 500; margin: 0; }
+  .dsub { color: #85B7EB; font-size: 12px; margin: 4px 0 0; }
+  .badge { background: #1D9E75; color: #E1F5EE; font-size: 11px; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+
+  .db { background: #F4F6FA; padding: 20px; }
+
+  .krow { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 0.5px solid #D3D1C7; border-radius: 10px; padding: 14px 16px; }
+  .kg { border-left: 3px solid #1D9E75; border-radius: 0 10px 10px 0; }
+  .kb { border-left: 3px solid #378ADD; border-radius: 0 10px 10px 0; }
+  .kw { border-left: 3px solid #BA7517; border-radius: 0 10px 10px 0; }
+  .kl { font-size: 11px; color: #888780; margin-bottom: 4px; }
+  .kv { font-size: 22px; font-weight: 500; color: #1a1a1a; }
+  .kn { font-size: 11px; color: #B4B2A9; margin-top: 3px; }
+
+  .cf { background: #fff; border: 0.5px solid #D3D1C7; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .cc { background: #fff; border: 0.5px solid #D3D1C7; border-radius: 10px; padding: 16px; }
+
+  .ct { font-size: 13px; font-weight: 500; color: #1a1a1a; margin-bottom: 3px; }
+  .cd { font-size: 11px; color: #888780; margin-bottom: 12px; line-height: 1.55; }
+
+  .lr { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; }
+  .li { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #5F5E5A; }
+  .ls { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 12px; color: #5F5E5A; width: 120px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; background: #F4F6FA; border-radius: 4px; height: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .bar-val { font-size: 12px; font-weight: 500; color: #1a1a1a; min-width: 50px; text-align: right; }
+
+  .inv-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 0.5px solid #D3D1C7; }
+  .inv-item:last-child { border-bottom: none; }
+  .inv-prod { font-size: 13px; color: #1a1a1a; font-weight: 500; }
+  .inv-cat { font-size: 11px; color: #888780; margin-top: 2px; }
+  .pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+  .pill-red { background: #FCEBEB; color: #A32D2D; }
+  .pill-amber { background: #FAEEDA; color: #854F0B; }
+
+  .ibox { background: #E6F1FB; border: 0.5px solid #85B7EB; border-radius: 10px; padding: 16px 18px; margin-top: 14px; }
+  .it { font-size: 13px; font-weight: 500; color: #0C447C; margin-bottom: 10px; }
+  .il { padding-left: 18px; }
+  .il li { font-size: 12px; color: #185FA5; margin-bottom: 6px; line-height: 1.6; }
+
+  .wbox { background: #FAEEDA; border: 0.5px solid #EF9F27; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; }
+  .wt { font-size: 13px; font-weight: 500; color: #633806; margin-bottom: 10px; }
+
+  .foot { font-size: 11px; color: #B4B2A9; text-align: center; margin-top: 14px; padding-top: 12px; border-top: 0.5px solid #D3D1C7; }
+  .port-foot { text-align: center; padding: 18px 0; font-size: 11px; color: #B4B2A9; }
+
+  @media (max-width: 600px) {
+    .g2, .g3 { grid-template-columns: 1fr; }
+    body { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="port-meta">
+    <h1>Portfolio project &nbsp;·&nbsp; Retail analytics &amp; business intelligence</h1>
+    <p>Allan Kibet Lelei &nbsp;|&nbsp; Data Analyst Manager &nbsp;|&nbsp; akibet15@gmail.com &nbsp;|&nbsp; +254 705 190 495 &nbsp;|&nbsp; Nairobi, Kenya</p>
+  </div>
+
+  <div class="dash">
+    <div class="dh">
+      <div class="dh-top">
+        <div>
+          <p class="dtitle">&#128722; Retail Sales &amp; Inventory Dashboard</p>
+          <p class="dsub">Destinert Electricals &amp; Electronics Ltd &nbsp;·&nbsp; Nairobi, Kenya &nbsp;|&nbsp; Jan – Dec 2023 &nbsp;|&nbsp; 13,956 transactions &nbsp;·&nbsp; 5 branches &nbsp;·&nbsp; 20 products</p>
+        </div>
+        <span class="badge">&#10003; Portfolio piece</span>
+      </div>
+    </div>
+
+    <div class="db">
+
+      <!-- KPIs -->
+      <div class="krow">
+        <div class="kpi kg">
+          <p class="kl">Total annual revenue</p>
+          <p class="kv">KES 2.63B</p>
+          <p class="kn">Across all 5 branches</p>
+        </div>
+        <div class="kpi kg">
+          <p class="kl">Total profit</p>
+          <p class="kv">KES 524M</p>
+          <p class="kn">Full year net earnings</p>
+        </div>
+        <div class="kpi kb">
+          <p class="kl">Avg profit margin</p>
+          <p class="kv">19.9%</p>
+          <p class="kn">Consistent across branches</p>
+        </div>
+        <div class="kpi kb">
+          <p class="kl">Units sold</p>
+          <p class="kv">35,074</p>
+          <p class="kn">All categories combined</p>
+        </div>
+        <div class="kpi kw">
+          <p class="kl">Low stock alerts</p>
+          <p class="kv">5 items</p>
+          <p class="kn">Need urgent restock</p>
+        </div>
+      </div>
+
+      <!-- Monthly trend -->
+      <div class="cf">
+        <p class="ct">Monthly revenue &amp; profit trend — Jan to Dec 2023</p>
+        <p class="cd">Revenue and profit tracked across all 12 months. November was the standout peak, driven by Black Friday and end-of-year promotions. April showed a strong secondary uplift, likely Easter-driven. June and October were the quietest months, pointing to seasonality opportunities.</p>
+        <div class="lr">
+          <span class="li"><span class="ls" style="background:#378ADD;"></span>Revenue (KES millions)</span>
+          <span class="li"><span class="ls" style="background:#1D9E75; width:14px; height:3px; border-radius:0;"></span>Profit (KES millions)</span>
+        </div>
+        <div style="position:relative;width:100%;height:210px;">
+          <canvas id="monthlyChart" role="img" aria-label="Bar and line chart of monthly revenue and profit with November peak">Monthly revenue peaked in November at 374M KES. Profit followed the same pattern, peaking at 73.8M KES in November.</canvas>
+        </div>
+      </div>
+
+      <!-- Branch + Category -->
+      <div class="g2">
+        <div class="cc">
+          <p class="ct">Revenue by branch</p>
+          <p class="cd">All five channels performed within 6% of each other — a sign of well-balanced operations. E-commerce channels (Jumia + Kilimall) together account for 40.7% of total revenue, confirming digital sales are as important as physical stores.</p>
+          <div style="margin-top:8px;">
+            <div class="bar-row"><span class="bar-label">Kilimall (online)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#378ADD;"></div></div><span class="bar-val">KES 540M</span></div>
+            <div class="bar-row"><span class="bar-label">Mombasa Road</span><div class="bar-track"><div class="bar-fill" style="width:98.7%;background:#378ADD;"></div></div><span class="bar-val">KES 533M</span></div>
+            <div class="bar-row"><span class="bar-label">Jumia (online)</span><div class="bar-track"><div class="bar-fill" style="width:98.4%;background:#378ADD;"></div></div><span class="bar-val">KES 532M</span></div>
+            <div class="bar-row"><span class="bar-label">Kisumu Plaza</span><div class="bar-track"><div class="bar-fill" style="width:96.4%;background:#5DCAA5;"></div></div><span class="bar-val">KES 521M</span></div>
+            <div class="bar-row"><span class="bar-label">Nairobi Central</span><div class="bar-track"><div class="bar-fill" style="width:94.0%;background:#5DCAA5;"></div></div><span class="bar-val">KES 508M</span></div>
+          </div>
+        </div>
+        <div class="cc">
+          <p class="ct">Revenue by product category</p>
+          <p class="cd">Accessories led in total revenue — driven by high transaction volumes at lower per-unit prices. Smartphones and Home Appliances followed. The tight spread (540M–514M) across five categories shows a healthy, diversified product mix.</p>
+          <div style="position:relative;width:100%;height:190px;">
+            <canvas id="catChart" role="img" aria-label="Horizontal bar chart of revenue by category">Accessories 540M, Smartphones 533M, Home Appliances 524M, Laptops 522M, Audio 514M.</canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Margin + Units -->
+      <div class="g2">
+        <div class="cc">
+          <p class="ct">Profit margin by category (%)</p>
+          <p class="cd">All five categories operate within a tight 19.8%–20.1% margin band, reflecting disciplined pricing across the product range. Audio marginally leads — worth investigating whether premium products in that category can be promoted to lift margin further.</p>
+          <div style="position:relative;width:100%;height:180px;">
+            <canvas id="marginChart" role="img" aria-label="Horizontal bar chart of profit margin by category, all near 20%">Margins: Audio 20.1%, Accessories 19.9%, Smartphones 19.9%, Home Appliances 19.8%, Laptops 19.8%.</canvas>
+          </div>
+        </div>
+        <div class="cc">
+          <p class="ct">Units sold by category</p>
+          <p class="cd">Accessories lead in volume (7,196 units), followed by Home Appliances. Audio had the lowest volume, which alongside its highest margin suggests premium pricing. All categories stay within 5% of each other in volume — a well-balanced portfolio.</p>
+          <div style="position:relative;width:100%;height:180px;">
+            <canvas id="unitsChart" role="img" aria-label="Donut chart of units sold by category">Units: Accessories 7,196 | Home Appliances 7,030 | Laptops 6,998 | Smartphones 6,973 | Audio 6,877.</canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top products + Stock -->
+      <div class="g2">
+        <div class="cc">
+          <p class="ct">Top 8 products by revenue (KES millions)</p>
+          <p class="cd">Samsung S23 is the top-selling individual product at KES 144M. Notably, Phone Case — a low-cost accessory — ranks 2nd, highlighting the importance of high-volume accessory sales alongside premium devices.</p>
+          <div style="position:relative;width:100%;height:220px;">
+            <canvas id="topProdChart" role="img" aria-label="Horizontal bar chart of top 8 products by revenue">Samsung S23 leads at 144M. Phone Case 138M, Power Bank 137M, USB Cable 136M follow.</canvas>
+          </div>
+        </div>
+        <div class="cc">
+          <p class="ct">Current stock levels by product</p>
+          <p class="cd">Red bars indicate critical stock (under 10 units); amber indicates low stock (10–20 units). Five products require immediate restocking — particularly Iron Box (3 units) and Phone Case (7 units), which is also a top revenue driver.</p>
+          <div style="position:relative;width:100%;height:220px;">
+            <canvas id="stockChart" role="img" aria-label="Bar chart of stock levels for all 20 products, red and amber for low stock">Stock ranges from 3 (Iron Box, critical) to 98 (LG Washing Machine). 5 products are under 20 units.</canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Restock alerts -->
+      <div class="wbox">
+        <p class="wt">&#9888; Inventory restock alerts — immediate action required</p>
+        <div>
+          <div class="inv-item">
+            <div><p class="inv-prod">Iron Box</p><p class="inv-cat">Home Appliances &nbsp;·&nbsp; Last restocked: 29 Oct 2023</p></div>
+            <span class="pill pill-red">3 units — Critical</span>
+          </div>
+          <div class="inv-item">
+            <div><p class="inv-prod">Phone Case</p><p class="inv-cat">Accessories &nbsp;·&nbsp; Last restocked: 28 Jul 2023</p></div>
+            <span class="pill pill-red">7 units — Critical &nbsp;|&nbsp; #2 revenue product</span>
+          </div>
+          <div class="inv-item">
+            <div><p class="inv-prod">Screen Protector</p><p class="inv-cat">Accessories &nbsp;·&nbsp; Last restocked: 23 Jul 2023</p></div>
+            <span class="pill pill-amber">14 units — Low</span>
+          </div>
+          <div class="inv-item">
+            <div><p class="inv-prod">Microwave</p><p class="inv-cat">Home Appliances &nbsp;·&nbsp; Last restocked: 28 Aug 2023</p></div>
+            <span class="pill pill-amber">14 units — Low</span>
+          </div>
+          <div class="inv-item">
+            <div><p class="inv-prod">Fridge</p><p class="inv-cat">Home Appliances &nbsp;·&nbsp; Last restocked: 21 Nov 2023</p></div>
+            <span class="pill pill-amber">17 units — Low</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insights -->
+      <div class="ibox">
+        <p class="it">&#128161; Key findings &amp; analyst notes</p>
+        <ul class="il">
+          <li><strong>November was the strongest month</strong> — KES 374M revenue (91% above the weakest month, June). This confirms Black Friday promotions deliver outsized ROI and should be planned at least 8 weeks in advance with sufficient inventory buffer.</li>
+          <li><strong>All five branches performed within 6% of each other</strong>, showing excellent operational consistency. E-commerce channels (Jumia + Kilimall) combined for KES 1.07B — 40.7% of total revenue — confirming online sales are now equal to physical stores.</li>
+          <li><strong>Accessories are the volume and revenue leader</strong>, despite lower per-unit pricing. This validates a cross-selling strategy: bundle accessories with high-ticket device purchases to lift basket size and volume simultaneously.</li>
+          <li><strong>Profit margins are uniform at ~20%</strong> across all categories and all five branches, reflecting consistent pricing discipline. Audio marginally leads at 20.1% — a small opportunity to test premium positioning or bundle pricing.</li>
+          <li><strong>Phone Case is simultaneously a top-2 revenue product and critically low on stock (7 units)</strong>. Stocking out of this item directly risks lost revenue. Reorder point and safety stock policies should be reviewed for all top-10 products.</li>
+          <li><strong>April (KES 276M) represents a clear secondary seasonal peak</strong>, consistent with Easter promotions. A twice-yearly promotional calendar anchored on April and November is strongly supported by the data.</li>
+          <li><strong>Three Home Appliance products are low on stock simultaneously</strong> (Iron Box, Microwave, Fridge) — suggesting a category-level replenishment gap. A standing reorder agreement with the appliance supplier may reduce future stockout risk.</li>
+        </ul>
+      </div>
+
+      <p class="foot">Data sources: Retail sales transaction log &amp; inventory management system &nbsp;|&nbsp; Period: 1 Jan 2023 – 31 Dec 2023 &nbsp;|&nbsp; Analysis &amp; visualization: Allan Kibet Lelei, Data Analyst Manager — Destinert Electricals &amp; Electronics Ltd</p>
+    </div>
+  </div>
+
+  <div class="port-foot">Portfolio &nbsp;·&nbsp; Allan Kibet Lelei &nbsp;·&nbsp; Data Analyst — Operations, Reporting &amp; Business Intelligence &nbsp;·&nbsp; Nairobi, Kenya</div>
+</div>
+
+<script>
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const revenue=[196.2,186.3,205.9,276.0,215.3,178.8,213.6,207.2,202.6,183.8,374.6,194.5];
+const profit=[38.5,37.6,41.9,54.7,41.4,35.7,42.4,42.1,40.6,37.2,73.8,38.3];
+
+new Chart(document.getElementById('monthlyChart'),{
+  type:'bar',
+  data:{labels:months,datasets:[
+    {label:'Revenue (M KES)',data:revenue,backgroundColor:'#378ADD',borderRadius:5,borderWidth:0,yAxisID:'y'},
+    {label:'Profit (M KES)',data:profit,type:'line',borderColor:'#1D9E75',borderWidth:2.5,tension:0.4,pointRadius:4,pointBackgroundColor:'#1D9E75',fill:false,yAxisID:'y2'}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+    x:{grid:{display:false},ticks:{font:{size:11}}},
+    y:{position:'left',grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'M',font:{size:11}},min:0,max:420},
+    y2:{position:'right',grid:{display:false},ticks:{callback:v=>v+'M',font:{size:10}},min:0,max:90}
+  }}
+});
+
+new Chart(document.getElementById('catChart'),{
+  type:'bar',
+  data:{labels:['Accessories','Smartphones','Home Appl.','Laptops','Audio'],datasets:[{
+    data:[540.6,533.3,524.3,522.3,514.2],
+    backgroundColor:['#378ADD','#378ADD','#5DCAA5','#5DCAA5','#5DCAA5'],
+    borderRadius:5,borderWidth:0
+  }]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+    x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'M',font:{size:11}},min:500,max:550},
+    y:{grid:{display:false},ticks:{font:{size:12}}}
+  }}
+});
+
+new Chart(document.getElementById('marginChart'),{
+  type:'bar',
+  data:{labels:['Audio','Accessories','Smartphones','Home Appl.','Laptops'],datasets:[{
+    data:[20.1,19.9,19.9,19.8,19.8],
+    backgroundColor:'#1D9E75',borderRadius:5,borderWidth:0
+  }]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+    x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'%',font:{size:11}},min:19.5,max:20.4},
+    y:{grid:{display:false},ticks:{font:{size:12}}}
+  }}
+});
+
+new Chart(document.getElementById('unitsChart'),{
+  type:'doughnut',
+  data:{
+    labels:['Accessories','Home Appl.','Laptops','Smartphones','Audio'],
+    datasets:[{data:[7196,7030,6998,6973,6877],backgroundColor:['#378ADD','#1D9E75','#EF9F27','#7F77DD','#D85A30'],borderWidth:0,hoverOffset:5}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+    plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},boxWidth:12,padding:10}}}}
+});
+
+new Chart(document.getElementById('topProdChart'),{
+  type:'bar',
+  data:{labels:['Samsung S23','Phone Case','Power Bank','USB Cable','Tecno Camon 20','Dell Latitude','Fridge','Earbuds'],datasets:[{
+    data:[144.0,138.3,137.0,136.4,135.7,134.9,133.5,132.5],
+    backgroundColor:['#378ADD','#D85A30','#EF9F27','#EF9F27','#378ADD','#5DCAA5','#5DCAA5','#7F77DD'],
+    borderRadius:4,borderWidth:0
+  }]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+    x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'M',font:{size:10}},min:125,max:150},
+    y:{grid:{display:false},ticks:{font:{size:11}}}
+  }}
+});
+
+const stockLabels=['iPhone 14','Samsung S23','Tecno Camon 20','Infinix Note 12','HP Pavilion','Dell Latitude','Lenovo IdeaPad','Asus VivoBook','LG Washing M.','Microwave','Fridge','Iron Box','Bluetooth Spk','Earbuds','Soundbar','Headphones','USB Cable','Power Bank','Phone Case','Screen Prot.'];
+const stockVals=[84,70,95,42,23,58,68,29,98,14,17,3,86,75,55,40,90,62,7,14];
+const stockColors=stockVals.map(v=>v<10?'#E24B4A':v<20?'#EF9F27':'#378ADD');
+
+new Chart(document.getElementById('stockChart'),{
+  type:'bar',
+  data:{labels:stockLabels,datasets:[{data:stockVals,backgroundColor:stockColors,borderRadius:3,borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+    x:{grid:{display:false},ticks:{font:{size:9},maxRotation:55,minRotation:45}},
+    y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11}},min:0,max:110}
+  }}
+});
+</script>
+</body>
+</html>

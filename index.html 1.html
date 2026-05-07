@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Allan Kibet Lelei | Data Analyst Portfolio</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/js/all.min.js"></script>
+  <style>
+    :root {
+      --primary: #0C447C;
+      --accent: #1D9E75;
+      --light: #F4F6FA;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0F172A;
+      color: #E2E8F0;
+      line-height: 1.6;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      position: fixed;
+      width: 100%;
+      z-index: 1000;
+      border-bottom: 1px solid #334155;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+    }
+    .nav-links a {
+      color: #CBD5E1;
+      text-decoration: none;
+      margin-left: 30px;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      padding: 140px 0 100px;
+      text-align: center;
+      background: linear-gradient(135deg, #0C447C 0%, #1E3A8A 100%);
+    }
+    .hero h1 {
+      font-size: 3.2rem;
+      margin-bottom: 16px;
+    }
+    .hero .title {
+      font-size: 1.4rem;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+    .hero p {
+      max-width: 600px;
+      margin: 0 auto 30px;
+      font-size: 1.1rem;
+      color: #CBD5E1;
+    }
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      background: var(--accent);
+      color: white;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(29, 158, 117, 0.3);
+    }
+
+    /* Projects */
+    .projects {
+      padding: 100px 0;
+      background: #1E2937;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 2.2rem;
+      margin-bottom: 60px;
+      color: white;
+    }
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
+      gap: 40px;
+    }
+    .project-card {
+      background: #0F172A;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .project-card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .project-img {
+      height: 320px;
+      background: #1E2937;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-img::after {
+      content: "Click to View Full Dashboard →";
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+    }
+    .project-content {
+      padding: 28px;
+    }
+    .project-content h3 {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+      color: white;
+    }
+    .tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+    .tag {
+      background: #334155;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: #94A3B8;
+    }
+    .btn-project {
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      margin-top: 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 60px 0;
+      background: #0F172A;
+      color: #64748B;
+      border-top: 1px solid #334155;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="container">
+      <nav>
+        <div class="logo">Allan Kibet Lelei</div>
+        <div class="nav-links">
+          <a href="#projects">Projects</a>
+          <a href="mailto:akibet15@gmail.com">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1>Data Analyst &amp; Business Intelligence Specialist</h1>
+      <p class="title">Turning complex data into clear business decisions</p>
+      <p>Nairobi, Kenya | Turning raw data into actionable insights that drive operational excellence and revenue growth.</p>
+      <a href="#projects" class="btn">View My Projects</a>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects" class="projects">
+    <div class="container">
+      <h2 class="section-title">Featured Portfolio Projects</h2>
+      
+      <div class="project-grid">
+
+        <!-- Data Center Project -->
+        <div class="project-card">
+          <div class="project-img" style="background: linear-gradient(45deg, #0C447C, #1E40AF); display:flex; align-items:center; justify-content:center; color:white; font-size:1.1rem; text-align:center;">
+            <div>
+              <strong>Data Center Operations Dashboard</strong><br>
+              <small>IxAfrica • Nairobi</small>
+            </div>
+          </div>
+          <div class="project-content">
+            <h3>Data Center Operations Dashboard</h3>
+            <p>Analyzed 3,649 hourly sensor records over 5 months. Delivered powerful insights on server load, power usage effectiveness (PUE), and operational efficiency.</p>
+            
+            <div class="tags">
+              <span class="tag">Power BI Style Visualization</span>
+              <span class="tag">Chart.js</span>
+              <span class="tag">KPI Analysis</span>
+              <span class="tag">Energy Efficiency</span>
+            </div>
+            
+            <a href="Allan_Kibet_Lelei_DataCenter_Dashboard.html" target="_blank" class="btn btn-project">View Full Interactive Dashboard →</a>
+          </div>
+        </div>
+
+        <!-- Retail Project -->
+        <div class="project-card">
+          <div class="project-img" style="background: linear-gradient(45deg, #1D9E75, #15803D); display:flex; align-items:center; justify-content:center; color:white; font-size:1.1rem; text-align:center;">
+            <div>
+              <strong>Retail Sales &amp; Inventory Dashboard</strong><br>
+              <small>Destinert Electricals • 2023</small>
+            </div>
+          </div>
+          <div class="project-content">
+            <h3>Retail Sales &amp; Inventory Dashboard</h3>
+            <p>Analyzed 13,956 transactions across 5 branches. Uncovered key seasonal trends, optimized inventory, and identified high-impact revenue opportunities.</p>
+            
+            <div class="tags">
+              <span class="tag">Sales Analytics</span>
+              <span class="tag">Inventory Optimization</span>
+              <span class="tag">Profitability Analysis</span>
+              <span class="tag">Retail Intelligence</span>
+            </div>
+            
+            <a href="Allan_Kibet_Lelei_Retail_Dashboard.html" target="_blank" class="btn btn-project">View Full Interactive Dashboard →</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p><strong>Allan Kibet Lelei</strong> • Data Analyst | Operations • Reporting • Business Intelligence</p>
+      <p style="margin-top: 12px;">
+        📧 akibet15@gmail.com &nbsp;&nbsp; | &nbsp;&nbsp; 
+        📞 +254 705 190 495 &nbsp;&nbsp; | &nbsp;&nbsp; 
+        Nairobi, Kenya
+      </p>
+      <p style="margin-top: 30px; font-size: 0.9rem;">
+        Built with passion for data storytelling
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
